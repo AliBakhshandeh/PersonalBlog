@@ -1,0 +1,50 @@
+"use client";
+
+import { Menu, X } from "lucide-react";
+import { useEffect, useState } from "react";
+import { IconCode, profile } from "@/lib/profile";
+import { NavDottedText } from "@/components/NavDottedText";
+
+export function SiteHeader() {
+  const [isOpen, setIsOpen] = useState(false);
+
+  const closeMenu = () => {
+    setIsOpen(false);
+  };
+
+  useEffect(() => {
+    document.body.classList.toggle("nav-open", isOpen);
+
+    return () => {
+      document.body.classList.remove("nav-open");
+    };
+  }, [isOpen]);
+
+  return (
+    <header className={`site-header${isOpen ? " is-open" : ""}`}>
+      <a className="brand" href="#top" aria-label="Ali home" onClick={closeMenu}>
+        <IconCode size={20} aria-hidden="true" />
+        <span>{profile.name}</span>
+      </a>
+
+      <button
+        className="menu-toggle"
+        type="button"
+        onClick={() => setIsOpen((open) => !open)}
+        aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
+        aria-expanded={isOpen}
+        aria-controls="primary-navigation"
+      >
+        {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+      </button>
+
+      <nav id="primary-navigation" aria-label="Primary navigation">
+        {profile.nav.map((item) => (
+          <a key={item.label} href={item.href} onClick={closeMenu} aria-label={item.label}>
+            <NavDottedText text={item.label} />
+          </a>
+        ))}
+      </nav>
+    </header>
+  );
+}
