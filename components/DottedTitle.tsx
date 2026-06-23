@@ -117,8 +117,8 @@ export function DottedTitle({ as, children, className = "" }: DottedTitleProps) 
 
     const render = () => {
       frameRef.current = null;
-      const width = heading.getBoundingClientRect().width;
-      context.clearRect(0, 0, width, height || canvas.height);
+      const bounds = canvas.getBoundingClientRect();
+      context.clearRect(0, 0, bounds.width, bounds.height);
       let hasMotion = false;
 
       for (const particle of particlesRef.current) {
@@ -172,7 +172,7 @@ export function DottedTitle({ as, children, className = "" }: DottedTitleProps) 
       startRenderRef.current = () => {};
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     };
-  }, [as, children, height]);
+  }, [as, children]);
 
   return (
     <Tag ref={headingRef} className={`dotted-title ${className}`} aria-label={children}>

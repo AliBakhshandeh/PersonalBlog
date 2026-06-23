@@ -4,6 +4,7 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/lib/profile";
+import { cn } from "@/lib/utils";
 
 export function CaseStudySlider() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -132,7 +133,7 @@ export function CaseStudySlider() {
             <button
               key={item.title}
               type="button"
-              className={index === activeIndex ? "is-active" : ""}
+              className={cn(index === activeIndex && "is-active")}
               onClick={() => goToSlide(index)}
               aria-label={`Show ${item.title}`}
             />

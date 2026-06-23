@@ -4,6 +4,7 @@ import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { IconCode, profile } from "@/lib/profile";
 import { NavDottedText } from "@/components/NavDottedText";
+import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
   const [isOpen, setIsOpen] = useState(false);
@@ -21,7 +22,7 @@ export function SiteHeader() {
   }, [isOpen]);
 
   return (
-    <header className={`site-header${isOpen ? " is-open" : ""}`}>
+    <header className={cn("site-header", isOpen && "is-open")}>
       <a className="brand" href="#top" aria-label="Ali home" onClick={closeMenu}>
         <IconCode size={20} aria-hidden="true" />
         <span>{profile.name}</span>

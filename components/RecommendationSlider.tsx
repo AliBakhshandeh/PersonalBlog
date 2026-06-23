@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/lib/profile";
+import { cn } from "@/lib/utils";
 
 export function RecommendationSlider() {
   const [activeIndex, setActiveIndex] = useState(0);
@@ -120,7 +121,7 @@ export function RecommendationSlider() {
             <button
               key={item.quote}
               type="button"
-              className={index === activeIndex ? "is-active" : ""}
+              className={cn(index === activeIndex && "is-active")}
               onClick={() => goToSlide(index)}
               aria-label={`Show recommendation ${index + 1}`}
             />

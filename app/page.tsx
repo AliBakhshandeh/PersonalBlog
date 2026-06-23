@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { CaseStudySlider } from "@/components/CaseStudySlider";
 import { DottedTitle } from "@/components/DottedTitle";
-import { ParticlePortrait } from "@/components/ParticlePortrait";
+import { DynamicParticlePortrait } from "@/components/DynamicParticlePortrait";
 import { ExperienceList } from "@/components/ExperienceList";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { RecommendationSlider } from "@/components/RecommendationSlider";
@@ -9,6 +9,7 @@ import { SiteHeader } from "@/components/SiteHeader";
 import { SkillGrid } from "@/components/SkillGrid";
 import { StackList } from "@/components/StackList";
 import { profile } from "@/lib/profile";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
   const structuredData = {
@@ -76,7 +77,7 @@ export default function Home() {
           <p className="eyebrow">{profile.location} / {profile.role}</p>
           <DottedTitle as="h1">Ali Bakhshandeh Ardestani</DottedTitle>
           <p className="lede">{profile.headline}</p>
-          <div className="hero-actions">
+          <div className={cn("hero-actions", "flex-wrap")}>
             <a className="primary-action" href={profile.cta.href} download={profile.cta.download}>
               {profile.cta.label}
               <profile.cta.icon size={18} aria-hidden="true" />
@@ -85,7 +86,7 @@ export default function Home() {
               Contact me
             </a>
           </div>
-          <div className="stats-grid">
+          <div className={cn("stats-grid", "grid")}>
             {profile.stats.map((stat) => (
               <div key={stat.label}>
                 <strong>{stat.value}</strong>
@@ -94,7 +95,7 @@ export default function Home() {
             ))}
           </div>
         </div>
-        <ParticlePortrait src={profile.sourceImage} />
+        <DynamicParticlePortrait src={profile.sourceImage} />
       </section>
 
       <section id="profile" className="section profile-section">
@@ -119,7 +120,7 @@ export default function Home() {
       </section>
 
       <section id="capabilities" className="section">
-        <div className="section-heading section-heading-stacked">
+        <div className={cn("section-heading", "section-heading-stacked")}>
           <p className="eyebrow">Capabilities</p>
           <DottedTitle as="h2">What I bring to a front-end team</DottedTitle>
         </div>
@@ -128,7 +129,7 @@ export default function Home() {
       </section>
 
       <section id="experience" className="section timeline-section">
-        <div className="section-heading section-heading-stacked">
+        <div className={cn("section-heading", "section-heading-stacked")}>
           <p className="eyebrow">Experience</p>
           <DottedTitle as="h2">A showcase of my professional journey, skills, and achievements.</DottedTitle>
         </div>
@@ -136,7 +137,7 @@ export default function Home() {
       </section>
 
       <section id="projects" className="section">
-        <div className="section-heading section-heading-stacked">
+        <div className={cn("section-heading", "section-heading-stacked")}>
           <p className="eyebrow">Projects</p>
           <DottedTitle as="h2">A portfolio of successful collaborations, consulting engagements, and freelance achievements.</DottedTitle>
         </div>
@@ -144,7 +145,7 @@ export default function Home() {
       </section>
 
       <section id="case-studies" className="section media-section" aria-label="Case studies">
-        <div className="section-heading section-heading-stacked">
+        <div className={cn("section-heading", "section-heading-stacked")}>
           <p className="eyebrow">Case Studies</p>
           <DottedTitle as="h2">Real projects, real challenges, and real impact.</DottedTitle>
         </div>
@@ -160,7 +161,7 @@ export default function Home() {
       </section>
 
       <section id="contact" className="section contact-section">
-        <div className="section-heading section-heading-stacked">
+        <div className={cn("section-heading", "section-heading-stacked")}>
           <p className="eyebrow">Contact</p>
           <DottedTitle as="h2">Let’s build something that feels as good as it works.</DottedTitle>
         </div>

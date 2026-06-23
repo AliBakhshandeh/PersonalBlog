@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
-import { CursorFollower } from "@/components/CursorFollower";
+import { DynamicCursorFollower } from "@/components/DynamicCursorFollower";
 import "./globals.css";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
@@ -97,7 +97,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${inter.variable} ${mono.variable}`}>
-        <CursorFollower />
+        <DynamicCursorFollower />
         {children}
       </body>
     </html>
