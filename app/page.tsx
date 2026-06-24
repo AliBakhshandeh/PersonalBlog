@@ -114,7 +114,7 @@ export default function Home() {
           </div>
         </div>
         <div className="profile-text">
-          <DottedTitle as="h3">{profile.profileTitle}</DottedTitle>
+          <DottedTitle as="h2">{profile.profileTitle}</DottedTitle>
           <p>{profile.summary}</p>
         </div>
       </section>

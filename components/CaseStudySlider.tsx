@@ -128,8 +128,14 @@ export function CaseStudySlider() {
                     <small key={tag}>{tag}</small>
                   ))}
                 </div>
-                <a className="case-link" href={item.link} target="_blank" rel="noreferrer">
-                  Visit project
+                <a
+                  className="case-link"
+                  href={item.link}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Visit ${item.title} case study`}
+                >
+                  Visit {item.title}
                 </a>
               </article>
             </div>
