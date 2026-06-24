@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { DynamicCursorFollower } from "@/components/DynamicCursorFollower";
+import { siteDescription, siteTitle, siteUrl } from "@/lib/seo";
 import "./globals.css";
-
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
-const siteTitle = "Ali Bakhshandeh Ardestani | Sr. Front-end Engineer";
-const siteDescription =
-  "Personal CV and portfolio for Ali Bakhshandeh Ardestani, a senior front-end engineer in Tehran building React, Next.js, TypeScript, PWA, design system, dashboard, and high-performance web products.";
 
 const inter = Inter({
   subsets: ["latin"],

@@ -1,12 +1,14 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IconCode, profile } from "@/lib/profile";
 import { NavDottedText } from "@/components/NavDottedText";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
+  const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
 
   const closeMenu = () => {
@@ -40,11 +42,15 @@ export function SiteHeader() {
       </button>
 
       <nav id="primary-navigation" aria-label="Primary navigation">
-        {profile.nav.map((item) => (
-          <a key={item.label} href={item.href} onClick={closeMenu} aria-label={item.label}>
-            <NavDottedText text={item.label} />
-          </a>
-        ))}
+        {profile.nav.map((item) => {
+          const href = pathname !== "/" && item.href.startsWith("#") ? `/${item.href}` : item.href;
+
+          return (
+            <a key={item.label} href={href} onClick={closeMenu} aria-label={item.label}>
+              <NavDottedText text={item.label} />
+            </a>
+          );
+        })}
       </nav>
     </header>
   );

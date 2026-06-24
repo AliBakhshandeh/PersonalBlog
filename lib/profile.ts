@@ -54,6 +54,7 @@ export const profile = {
     { label: "Projects", href: "#projects" },
     { label: "Case Studies", href: "#case-studies" },
     { label: "Recommendations", href: "#recommendations" },
+    { label: "Blog", href: "/blog" },
     { label: "Contact", href: "#contact" },
   ],
   skills: [

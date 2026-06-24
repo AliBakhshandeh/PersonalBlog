@@ -1,15 +1,23 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import { CaseStudySlider } from "@/components/CaseStudySlider";
 import { DottedTitle } from "@/components/DottedTitle";
 import { DynamicParticlePortrait } from "@/components/DynamicParticlePortrait";
 import { ExperienceList } from "@/components/ExperienceList";
+import { LandingBlogSection } from "@/components/blog/LandingBlogSection";
 import { ProjectGrid } from "@/components/ProjectGrid";
 import { RecommendationSlider } from "@/components/RecommendationSlider";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SkillGrid } from "@/components/SkillGrid";
 import { StackList } from "@/components/StackList";
 import { profile } from "@/lib/profile";
+import { siteDescription, siteTitle } from "@/lib/seo";
 import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = {
+  title: siteTitle,
+  description: siteDescription,
+};
 
 export default function Home() {
   const structuredData = {
@@ -159,6 +167,8 @@ export default function Home() {
         </div>
         <RecommendationSlider />
       </section>
+
+      <LandingBlogSection />
 
       <section id="contact" className="section contact-section">
         <div className={cn("section-heading", "section-heading-stacked")}>
