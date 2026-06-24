@@ -1,18 +1,33 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, Quote } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/lib/profile";
 import { cn } from "@/lib/utils";
 
 export function RecommendationSlider() {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState<number | null>(null);
+  const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const dragStartRef = useRef<number | null>(null);
   const autoplayRef = useRef<number | null>(null);
+  const isPausedRef = useRef(false);
+
+  const updateViewportHeight = useCallback(() => {
+    const activeCard = cardRefs.current[activeIndex];
+    if (!activeCard) return;
+
+    setViewportHeight(Math.ceil(activeCard.getBoundingClientRect().height));
+  }, [activeIndex]);
 
   const resetAutoplay = () => {
     if (autoplayRef.current !== null) {
       window.clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+    }
+
+    if (isPausedRef.current) {
+      return;
     }
 
     autoplayRef.current = window.setInterval(() => {
@@ -21,10 +36,17 @@ export function RecommendationSlider() {
   };
 
   const pauseAutoplay = () => {
+    isPausedRef.current = true;
+
     if (autoplayRef.current !== null) {
       window.clearInterval(autoplayRef.current);
       autoplayRef.current = null;
     }
+  };
+
+  const resumeAutoplay = () => {
+    isPausedRef.current = false;
+    resetAutoplay();
   };
 
   const goToPrevious = () => {
@@ -70,34 +92,60 @@ export function RecommendationSlider() {
     };
   }, []);
 
+  useEffect(() => {
+    updateViewportHeight();
+
+    const activeCard = cardRefs.current[activeIndex];
+    if (!activeCard) return;
+
+    const observer = new ResizeObserver(updateViewportHeight);
+    observer.observe(activeCard);
+    window.addEventListener("resize", updateViewportHeight);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateViewportHeight);
+    };
+  }, [activeIndex, updateViewportHeight]);
+
   return (
     <div
       className="recommendation-slider"
-      onMouseEnter={pauseAutoplay}
+      onPointerEnter={pauseAutoplay}
       onMouseDown={(event) => handleDragStart(event.clientX)}
       onMouseUp={(event) => handleDragEnd(event.clientX)}
-      onMouseLeave={(event) => {
+      onPointerLeave={(event) => {
         handleDragEnd(event.clientX);
-        resetAutoplay();
+        resumeAutoplay();
       }}
       onFocus={pauseAutoplay}
-      onBlur={resetAutoplay}
+      onBlur={resumeAutoplay}
       onTouchStart={(event) => {
         pauseAutoplay();
         handleDragStart(event.touches[0]?.clientX ?? 0);
       }}
       onTouchEnd={(event) => {
         handleDragEnd(event.changedTouches[0]?.clientX ?? 0);
-        resetAutoplay();
+        resumeAutoplay();
       }}
     >
-      <div className="recommendation-viewport">
+      <div
+        className="recommendation-viewport"
+        style={viewportHeight ? { height: `${viewportHeight}px` } : undefined}
+      >
         <div
           className="recommendation-track"
           style={{ transform: `translateX(-${activeIndex * 100}%)` }}
         >
-          {profile.recommendations.map((item) => (
-            <article className="recommendation-card" key={item.quote}>
+          {profile.recommendations.map((item, index) => (
+            <article
+              className="recommendation-card"
+              key={item.quote}
+              ref={(element) => {
+                cardRefs.current[index] = element;
+              }}
+              onPointerEnter={pauseAutoplay}
+            >
               <Quote size={26} aria-hidden="true" />
               <div className="recommendation-copy">
                 <p>{item.quote}</p>

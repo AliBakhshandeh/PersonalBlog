@@ -10,10 +10,16 @@ export function CaseStudySlider() {
   const [activeIndex, setActiveIndex] = useState(0);
   const dragStartRef = useRef<number | null>(null);
   const autoplayRef = useRef<number | null>(null);
+  const isPausedRef = useRef(false);
 
   const resetAutoplay = () => {
     if (autoplayRef.current !== null) {
       window.clearInterval(autoplayRef.current);
+      autoplayRef.current = null;
+    }
+
+    if (isPausedRef.current) {
+      return;
     }
 
     autoplayRef.current = window.setInterval(() => {
@@ -22,10 +28,17 @@ export function CaseStudySlider() {
   };
 
   const pauseAutoplay = () => {
+    isPausedRef.current = true;
+
     if (autoplayRef.current !== null) {
       window.clearInterval(autoplayRef.current);
       autoplayRef.current = null;
     }
+  };
+
+  const resumeAutoplay = () => {
+    isPausedRef.current = false;
+    resetAutoplay();
   };
 
   const goToPrevious = () => {
@@ -74,28 +87,28 @@ export function CaseStudySlider() {
   return (
     <div
       className="case-slider"
-      onMouseEnter={pauseAutoplay}
+      onPointerEnter={pauseAutoplay}
       onMouseDown={(event) => handleDragStart(event.clientX)}
       onMouseUp={(event) => handleDragEnd(event.clientX)}
-      onMouseLeave={(event) => {
+      onPointerLeave={(event) => {
         handleDragEnd(event.clientX);
-        resetAutoplay();
+        resumeAutoplay();
       }}
       onFocus={pauseAutoplay}
-      onBlur={resetAutoplay}
+      onBlur={resumeAutoplay}
       onTouchStart={(event) => {
         pauseAutoplay();
         handleDragStart(event.touches[0]?.clientX ?? 0);
       }}
       onTouchEnd={(event) => {
         handleDragEnd(event.changedTouches[0]?.clientX ?? 0);
-        resetAutoplay();
+        resumeAutoplay();
       }}
     >
       <div className="case-viewport">
         <div className="case-track" style={{ transform: `translateX(-${activeIndex * 100}%)` }}>
           {profile.caseStudies.map((item) => (
-            <div className="case-stage" key={item.title}>
+            <div className="case-stage" key={item.title} onPointerEnter={pauseAutoplay}>
               <div className="case-media">
                 <Image
                   src={item.image}

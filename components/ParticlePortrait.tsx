@@ -191,7 +191,10 @@ export function ParticlePortrait({ src }: ParticlePortraitProps) {
   };
 
   return (
-    <div className="portrait-shell" aria-label="Interactive stippled portrait">
+    <div
+      className={`portrait-shell${ready ? "" : " portrait-shimmer"}`}
+      aria-label="Interactive stippled portrait"
+    >
       <canvas
         ref={canvasRef}
         className="particle-portrait"

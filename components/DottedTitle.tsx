@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 type Particle = {
   x: number;
@@ -27,7 +27,6 @@ export function DottedTitle({ as, children, className = "" }: DottedTitleProps) 
   const pointerRef = useRef({ x: -9999, y: -9999, active: false });
   const frameRef = useRef<number | null>(null);
   const startRenderRef = useRef<() => void>(() => {});
-  const [height, setHeight] = useState(0);
 
   useEffect(() => {
     const heading = headingRef.current;
@@ -67,12 +66,10 @@ export function DottedTitle({ as, children, className = "" }: DottedTitleProps) 
 
       if (line) lines.push(line);
 
-      const drawHeight = Math.ceil(lines.length * lineHeight + fontSize * 0.16);
+      const drawHeight = Math.ceil(heading.getBoundingClientRect().height);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(drawHeight * dpr);
-      canvas.style.height = `${drawHeight}px`;
-      setHeight(drawHeight);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       sampler.width = width;
@@ -176,11 +173,13 @@ export function DottedTitle({ as, children, className = "" }: DottedTitleProps) 
 
   return (
     <Tag ref={headingRef} className={`dotted-title ${className}`} aria-label={children}>
-      <span className="dotted-title-fallback">{children}</span>
+      <span className="dotted-title-fallback" aria-hidden="true">
+        {children}
+      </span>
       <canvas
         ref={canvasRef}
         className="dotted-title-canvas"
-        style={{ height: height ? `${height}px` : undefined }}
+        aria-hidden="true"
         onPointerMove={(event) => {
           const bounds = event.currentTarget.getBoundingClientRect();
           pointerRef.current = {
