@@ -2,8 +2,13 @@ import Link from "next/link";
 import { DottedTitle } from "@/components/DottedTitle";
 import { LandingBlogSlider } from "@/components/blog/LandingBlogSlider";
 import { getPinnedLandingPosts } from "@/services/blog";
+import { isBlogEnabled } from "@/lib/blog/enabled";
 
 export async function LandingBlogSection() {
+  if (!isBlogEnabled()) {
+    return null;
+  }
+
   const posts = await getPinnedLandingPosts();
 
   return (

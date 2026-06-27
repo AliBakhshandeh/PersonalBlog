@@ -23,6 +23,15 @@ export function SiteHeader() {
     };
   }, [isOpen]);
 
+  // Filter out blog link if blog is disabled
+  const isBlogEnabled = process.env.NEXT_PUBLIC_BLOG_ENABLED !== "false";
+  const navItems = profile.nav.filter((item) => {
+    if (item.label === "Blog" && !isBlogEnabled) {
+      return false;
+    }
+    return true;
+  });
+
   return (
     <header className={cn("site-header", isOpen && "is-open")}>
       <a className="brand" href="/" aria-label="Ali home" onClick={closeMenu}>
@@ -42,7 +51,7 @@ export function SiteHeader() {
       </button>
 
       <nav id="primary-navigation" aria-label="Primary navigation">
-        {profile.nav.map((item) => {
+        {navItems.map((item) => {
           const href = pathname !== "/" && item.href.startsWith("#") ? `/${item.href}` : item.href;
 
           return (
@@ -55,3 +64,4 @@ export function SiteHeader() {
     </header>
   );
 }
+
