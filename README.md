@@ -7,7 +7,7 @@ A premium personal CV and portfolio built with Next.js for Ali Bakhshandeh Ardes
 - Added Tailwind CSS v4 through PostCSS.
 - Added a shared `cn` helper with `clsx` and `tailwind-merge`.
 - Started migrating safe class composition to `cn` and Tailwind utilities while keeping the bespoke canvas, slider, cursor, and particle styles in CSS where they are more maintainable.
-- Added a Persian RTL blog system with Sanity-ready schemas and GROQ-over-HTTP query helpers.
+- Added a Persian RTL blog system backed by Payload CMS with SQLite for local development.
 - Added `/blog`, `/blog/[slug]`, `/blog/category/[slug]`, `/login`, `/register`, and `/studio`.
 - Added pinned blog and landing article behavior with latest-post fallbacks.
 - Added local email/password auth routes with hashed passwords and signed httpOnly cookies.
@@ -26,7 +26,7 @@ A premium personal CV and portfolio built with Next.js for Ali Bakhshandeh Ardes
 - clsx
 - tailwind-merge
 - lucide-react
-- Sanity HTTP API helpers
+- Payload CMS local API and REST routes
 - Node crypto password hashing/session signing
 
 ## Project Structure
@@ -42,7 +42,7 @@ app/
   blog/             Persian RTL blog routes
   login/            Email login page
   register/         Register page with mobile number
-  studio/           Sanity configuration route
+  studio/           Payload CMS admin route
 components/
   auth/             Login and register forms
   blog/             Blog cards, grids, article content, sidebar
@@ -58,20 +58,19 @@ containers/
                     Blog category container
   login/            Login page container
   register/         Register page container
-  studio/           Sanity studio status container
   providers/        App providers such as React Query
+collections/        Payload CMS collections
 lib/
   auth/             Hashing, signed sessions, local user store
   profile.ts        Portfolio data and CV content
-  sanity/           Sanity types, fallback content, image helpers
+  payload/          Payload local API client
+  sanity/           Shared blog types, fallback content, image helpers
   fonts.ts          Local Ali Yekan Bakh font configuration
   utils.ts          Shared cn helper
 services/
   service.ts        Shared get/post/put/patch/delete fetch client
   auth/             Auth API functions and React Query hooks
-  blog/             Blog/Sanity API functions and optional hooks
-sanity/
-  schemas/          Post, category, and author schemas
+  blog/             Blog/Payload API functions and optional hooks
 public/
   images/           Portraits and case study mockups
 ```
@@ -91,7 +90,7 @@ For Docker:
 docker compose up --build
 ```
 
-The app is exposed on `http://localhost:3000` and keeps local users/comments in the `blog_data` volume.
+The app is exposed on `http://localhost:3000` and keeps local auth data, Payload SQLite data, and uploaded media in Docker volumes.
 
 ## Build
 
@@ -114,31 +113,30 @@ The app includes:
 
 Set `NEXT_PUBLIC_SITE_URL` in production so canonical, sitemap, and social URLs point to the deployed domain.
 
-## Blog And Sanity
+## Blog And Payload
 
-Blog content is loaded from Sanity through the Content Lake HTTP API. If Sanity environment variables are missing, the site falls back to built-in Persian sample posts so local builds and previews still work.
+Blog content is loaded from Payload CMS through the Local API. If the local Payload database is empty, the site falls back to built-in Persian sample posts so local builds and previews still work.
 
 Required environment variables:
 
 ```bash
-NEXT_PUBLIC_SANITY_PROJECT_ID=
-NEXT_PUBLIC_SANITY_DATASET=production
-NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01
-SANITY_API_READ_TOKEN=
 AUTH_SECRET=replace-with-a-long-random-secret
 BLOG_ADMIN_EMAILS=ali@example.com
+PAYLOAD_SECRET=replace-with-a-long-random-secret
+PAYLOAD_DATABASE_URI=file:./.data/payload.db
 ```
 
-`/studio` renders the embedded Sanity Studio when `NEXT_PUBLIC_SANITY_PROJECT_ID` is set. For local use, put the real Sanity project id in `.env.local` and restart `pnpm dev`.
+`/studio` renders the Payload CMS admin panel. On a fresh local database, open `/studio` and create the first Payload admin user.
 
-The Sanity schemas live in `sanity/schemas` and include:
+The Payload collections live in `collections/` and include:
 
-- `post`
-- `category`
-- `author`
-- `comment`
+- `users`
+- `media`
+- `categories`
+- `posts`
+- `comments`
 
-Post cover images are required in the Sanity schema.
+Post cover images are required in the Payload `posts` collection.
 
 Post pinning fields:
 
@@ -161,9 +159,9 @@ The app includes dependency-light email/password auth:
 
 ## Comments
 
-Blog comments are stored locally in `.data/comments.json` for development. New comments are saved as `pending`, users see the message "دیدگاه شما ثبت شد و پس از تایید ادمین نمایش داده می‌شود.", and only `approved` comments render under posts.
+Blog comments are stored in the Payload `comments` collection. New comments are saved as `pending`, users see the message "دیدگاه شما ثبت شد و پس از تایید ادمین نمایش داده می‌شود.", and only `approved` comments render under posts.
 
-For production with multiple server instances, replace the local `.data/users.json` store with PostgreSQL/Prisma or another durable database. The current store is intentionally ignored by git.
+For production with multiple server instances, replace the local `.data/users.json` auth store and SQLite Payload database with durable services. The current local data is intentionally ignored by git.
 
 ## Services Pattern
 

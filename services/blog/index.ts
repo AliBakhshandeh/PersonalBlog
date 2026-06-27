@@ -1,50 +1,8 @@
-import { hasSanityConfig, sanityApiVersion, sanityDataset, sanityProjectId, sanityReadToken } from "@/lib/sanity/env";
 import { fallbackCategories, fallbackPosts } from "@/lib/sanity/fallback";
+import { getPayloadClient } from "@/lib/payload/client";
 import type { BlogPost, Category } from "@/lib/sanity/types";
-import { service } from "@/services/service";
 
-const postProjection = `{
-  _id,
-  title,
-  "slug": slug.current,
-  excerpt,
-  coverImage,
-  content,
-  "categories": categories[]->{ _id, title, "slug": slug.current, description },
-  "author": author->{ _id, name, "slug": slug.current, bio, image },
-  publishedAt,
-  updatedAt,
-  readingTime,
-  isPinnedInBlog,
-  isPinnedInLanding,
-  viewsCount,
-  seoTitle,
-  seoDescription
-}`;
-
-type SanityQueryResponse<T> = {
-  result?: T;
-};
-
-async function sanityFetch<T>(query: string, params: Record<string, string | number | boolean> = {}) {
-  if (!hasSanityConfig) return null;
-
-  const url = `https://${sanityProjectId}.api.sanity.io/v${sanityApiVersion}/data/query/${sanityDataset}`;
-  const queryParams = Object.fromEntries(
-    Object.entries(params).map(([key, value]) => [`$${key}`, JSON.stringify(value)]),
-  );
-
-  const payload = await service.get<SanityQueryResponse<T>>(url, {
-    headers: sanityReadToken ? { Authorization: `Bearer ${sanityReadToken}` } : undefined,
-    params: {
-      query,
-      ...queryParams,
-    },
-    next: { revalidate: 60 },
-  });
-
-  return payload.result ?? null;
-}
+type PayloadDoc = Record<string, any>;
 
 function sortByDate(posts: BlogPost[]) {
   return [...posts].sort(
@@ -52,35 +10,133 @@ function sortByDate(posts: BlogPost[]) {
   );
 }
 
+function contentToBlocks(content?: string) {
+  return (content ?? "")
+    .split(/\n{2,}/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .map((text) => ({
+      _type: "block" as const,
+      style: "normal" as const,
+      children: [{ _type: "span" as const, text }],
+    }));
+}
+
+function mapCategory(category: PayloadDoc): Category {
+  return {
+    _id: String(category.id),
+    title: category.title,
+    slug: category.slug,
+    description: category.description,
+  };
+}
+
+function mapPost(post: PayloadDoc): BlogPost {
+  const coverImage = typeof post.coverImage === "object" && post.coverImage
+    ? {
+        asset: {
+          url: post.coverImage.url,
+        },
+        alt: post.coverImage.alt,
+      }
+    : undefined;
+
+  return {
+    _id: String(post.id),
+    title: post.title,
+    slug: post.slug,
+    excerpt: post.excerpt,
+    coverImage,
+    content: contentToBlocks(post.content),
+    categories: Array.isArray(post.categories)
+      ? post.categories.filter((category) => typeof category === "object").map(mapCategory)
+      : [],
+    author:
+      typeof post.author === "object" && post.author
+        ? {
+            _id: String(post.author.id),
+            name: post.author.name ?? post.author.email ?? "نویسنده",
+          }
+        : undefined,
+    publishedAt: post.publishedAt,
+    updatedAt: post.updatedAt,
+    readingTime: post.readingTime,
+    isPinnedInBlog: post.isPinnedInBlog,
+    isPinnedInLanding: post.isPinnedInLanding,
+    viewsCount: post.viewsCount,
+    seoTitle: post.seoTitle,
+    seoDescription: post.seoDescription,
+  };
+}
+
+async function findPosts(options: Record<string, any>) {
+  try {
+    const payload = await getPayloadClient();
+    const result = await payload.find({
+      ...options,
+      collection: "posts",
+      depth: 2,
+      limit: 100,
+    });
+
+    return result.docs.map(mapPost);
+  } catch {
+    return [];
+  }
+}
+
 export async function getAllPosts() {
-  const posts = await sanityFetch<BlogPost[]>(
-    `*[_type == "post" && defined(slug.current) && publishedAt <= now()] | order(publishedAt desc) ${postProjection}`,
-  );
+  const posts = await findPosts({
+    sort: "-publishedAt",
+    where: {
+      publishedAt: {
+        less_than_equal: new Date().toISOString(),
+      },
+    },
+  });
 
   return posts?.length ? posts : sortByDate(fallbackPosts);
 }
 
 export async function getLatestPosts(limit = 4) {
-  const posts = await sanityFetch<BlogPost[]>(
-    `*[_type == "post" && defined(slug.current) && publishedAt <= now()] | order(publishedAt desc)[0...$limit] ${postProjection}`,
-    { limit },
-  );
+  const posts = await findPosts({
+    limit,
+    sort: "-publishedAt",
+    where: {
+      publishedAt: {
+        less_than_equal: new Date().toISOString(),
+      },
+    },
+  });
 
   return posts?.length ? posts : sortByDate(fallbackPosts).slice(0, limit);
 }
 
 export async function getPinnedBlogPosts() {
-  const posts = await sanityFetch<BlogPost[]>(
-    `*[_type == "post" && isPinnedInBlog == true && defined(slug.current) && publishedAt <= now()] | order(publishedAt desc) ${postProjection}`,
-  );
+  const posts = await findPosts({
+    sort: "-publishedAt",
+    where: {
+      and: [
+        { isPinnedInBlog: { equals: true } },
+        { publishedAt: { less_than_equal: new Date().toISOString() } },
+      ],
+    },
+  });
 
   return posts?.length ? posts : sortByDate(fallbackPosts.filter((post) => post.isPinnedInBlog));
 }
 
 export async function getPinnedLandingPosts() {
-  const posts = await sanityFetch<BlogPost[]>(
-    `*[_type == "post" && isPinnedInLanding == true && defined(slug.current) && publishedAt <= now()] | order(publishedAt desc)[0...4] ${postProjection}`,
-  );
+  const posts = await findPosts({
+    limit: 4,
+    sort: "-publishedAt",
+    where: {
+      and: [
+        { isPinnedInLanding: { equals: true } },
+        { publishedAt: { less_than_equal: new Date().toISOString() } },
+      ],
+    },
+  });
 
   if (posts?.length) return posts;
   const fallbackPinned = sortByDate(fallbackPosts.filter((post) => post.isPinnedInLanding));
@@ -88,27 +144,47 @@ export async function getPinnedLandingPosts() {
 }
 
 export async function getPostBySlug(slug: string) {
-  const post = await sanityFetch<BlogPost | null>(
-    `*[_type == "post" && slug.current == $slug && defined(slug.current)][0] ${postProjection}`,
-    { slug },
-  );
+  const posts = await findPosts({
+    limit: 1,
+    where: {
+      slug: {
+        equals: slug,
+      },
+    },
+  });
 
-  return post ?? fallbackPosts.find((item) => item.slug === slug) ?? null;
+  return posts[0] ?? fallbackPosts.find((item) => item.slug === slug) ?? null;
 }
 
 export async function getCategories() {
-  const categories = await sanityFetch<Category[]>(
-    `*[_type == "category"] | order(title asc) { _id, title, "slug": slug.current, description }`,
-  );
+  try {
+    const payload = await getPayloadClient();
+    const categories = await payload.find({
+      collection: "categories",
+      limit: 100,
+      sort: "title",
+    });
 
-  return categories?.length ? categories : fallbackCategories;
+    return categories.docs.length ? categories.docs.map(mapCategory) : fallbackCategories;
+  } catch {
+    return fallbackCategories;
+  }
 }
 
 export async function getPostsByCategory(slug: string) {
-  const posts = await sanityFetch<BlogPost[]>(
-    `*[_type == "post" && defined(slug.current) && $slug in categories[]->slug.current && publishedAt <= now()] | order(publishedAt desc) ${postProjection}`,
-    { slug },
-  );
+  const categories = await getCategories();
+  const category = categories.find((item) => item.slug === slug);
+  const posts = category
+    ? await findPosts({
+        sort: "-publishedAt",
+        where: {
+          and: [
+            { categories: { contains: category._id } },
+            { publishedAt: { less_than_equal: new Date().toISOString() } },
+          ],
+        },
+      })
+    : [];
 
   return posts?.length
     ? posts
@@ -116,11 +192,15 @@ export async function getPostsByCategory(slug: string) {
 }
 
 export async function getPopularPosts(limit = 4) {
-  const posts = await sanityFetch<BlogPost[]>(
-    `*[_type == "post" && defined(slug.current) && publishedAt <= now()] | order(viewsCount desc, publishedAt desc)[0...$limit] ${postProjection}`,
-    { limit },
-  );
+  const posts = await findPosts({
+    limit,
+    sort: "-viewsCount,-publishedAt",
+    where: {
+      publishedAt: {
+        less_than_equal: new Date().toISOString(),
+      },
+    },
+  });
 
   return posts?.length ? posts : sortByDate(fallbackPosts).slice(0, limit);
 }
-

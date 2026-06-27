@@ -1,6 +1,4 @@
-import { mkdir, readFile, writeFile } from "fs/promises";
-import { randomUUID } from "crypto";
-import { join } from "path";
+import { getPayloadClient } from "@/lib/payload/client";
 
 export type BlogComment = {
   id: string;
@@ -12,35 +10,46 @@ export type BlogComment = {
   approvedAt?: string;
 };
 
-const dataDir = join(process.cwd(), ".data");
-const commentsPath = join(dataDir, "comments.json");
-
-async function readComments() {
-  try {
-    const content = await readFile(commentsPath, "utf8");
-    return JSON.parse(content) as BlogComment[];
-  } catch {
-    return [] as BlogComment[];
-  }
-}
-
-async function writeComments(comments: BlogComment[]) {
-  await mkdir(dataDir, { recursive: true });
-  await writeFile(commentsPath, JSON.stringify(comments, null, 2));
+function mapComment(comment: any): BlogComment {
+  return {
+    id: String(comment.id),
+    postSlug: comment.postSlug,
+    authorName: comment.authorName,
+    message: comment.message,
+    status: comment.status,
+    createdAt: comment.createdAt,
+    approvedAt: comment.approvedAt,
+  };
 }
 
 export async function getApprovedComments(postSlug: string) {
-  const comments = await readComments();
-  return comments
-    .filter((comment) => comment.postSlug === postSlug && comment.status === "approved")
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  const payload = await getPayloadClient();
+  const comments = await payload.find({
+    collection: "comments",
+    limit: 100,
+    sort: "-createdAt",
+    where: {
+      and: [{ postSlug: { equals: postSlug } }, { status: { equals: "approved" } }],
+    },
+  });
+
+  return comments.docs.map(mapComment);
 }
 
 export async function getPendingComments() {
-  const comments = await readComments();
-  return comments
-    .filter((comment) => comment.status === "pending")
-    .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  const payload = await getPayloadClient();
+  const comments = await payload.find({
+    collection: "comments",
+    limit: 100,
+    sort: "createdAt",
+    where: {
+      status: {
+        equals: "pending",
+      },
+    },
+  });
+
+  return comments.docs.map(mapComment);
 }
 
 export async function createPendingComment(input: {
@@ -48,28 +57,35 @@ export async function createPendingComment(input: {
   authorName: string;
   message: string;
 }) {
-  const comments = await readComments();
-  const comment: BlogComment = {
-    id: randomUUID(),
-    postSlug: input.postSlug,
-    authorName: input.authorName,
-    message: input.message,
-    status: "pending",
-    createdAt: new Date().toISOString(),
-  };
+  const payload = await getPayloadClient();
+  const comment = await payload.create({
+    collection: "comments",
+    data: {
+      postSlug: input.postSlug,
+      authorName: input.authorName,
+      message: input.message,
+      status: "pending",
+    },
+  });
 
-  comments.push(comment);
-  await writeComments(comments);
-  return comment;
+  return mapComment(comment);
 }
 
 export async function approveComment(id: string) {
-  const comments = await readComments();
-  const comment = comments.find((item) => item.id === id);
-  if (!comment) return null;
+  const payload = await getPayloadClient();
 
-  comment.status = "approved";
-  comment.approvedAt = new Date().toISOString();
-  await writeComments(comments);
-  return comment;
+  try {
+    const comment = await payload.update({
+      id,
+      collection: "comments",
+      data: {
+        status: "approved",
+        approvedAt: new Date().toISOString(),
+      },
+    });
+
+    return mapComment(comment);
+  } catch {
+    return null;
+  }
 }

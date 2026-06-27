@@ -4,7 +4,7 @@ import { DynamicCursorFollower } from "@/components/DynamicCursorFollower";
 import { QueryProvider } from "@/containers/providers/QueryProvider";
 import { aliYekanBakh } from "@/lib/fonts";
 import { siteDescription, siteTitle, siteUrl } from "@/lib/seo";
-import "./globals.css";
+import "../globals.css";
 
 const inter = Inter({
   subsets: ["latin"],

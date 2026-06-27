@@ -22,5 +22,6 @@ COPY --from=builder /app/pnpm-lock.yaml ./pnpm-lock.yaml
 COPY --from=builder /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 COPY --from=builder /app/node_modules ./node_modules
 RUN mkdir -p .data
+RUN mkdir -p media
 EXPOSE 3000
 CMD ["pnpm", "start"]

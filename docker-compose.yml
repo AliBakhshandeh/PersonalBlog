@@ -11,7 +11,9 @@ services:
       NODE_ENV: production
     volumes:
       - blog_data:/app/.data
+      - blog_media:/app/media
     restart: unless-stopped
 
 volumes:
   blog_data:
+  blog_media:
