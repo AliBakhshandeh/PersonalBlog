@@ -1,4 +1,4 @@
-export type SanityImage = {
+export type BlogImage = {
   asset?: {
     _ref?: string;
     url?: string;
@@ -18,7 +18,7 @@ export type Author = {
   name: string;
   slug?: string;
   bio?: string;
-  image?: SanityImage;
+  image?: BlogImage;
 };
 
 export type PortableTextSpan = {
@@ -51,7 +51,7 @@ export type BlogPost = {
   title: string;
   slug: string;
   excerpt: string;
-  coverImage?: SanityImage;
+  coverImage?: BlogImage;
   content?: PostBlock[];
   categories: Category[];
   author?: Author;
@@ -64,4 +64,3 @@ export type BlogPost = {
   seoTitle?: string;
   seoDescription?: string;
 };
-

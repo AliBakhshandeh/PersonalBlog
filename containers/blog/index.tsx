@@ -19,7 +19,7 @@ export async function BlogContainer() {
 
   return (
     <>
-      <section className="blog-hero" dir="rtl">
+      {/* <section className="blog-hero" dir="rtl">
         <p className="eyebrow">Blog</p>
         <h1>نوشته‌های فرانت‌اند و محصول</h1>
         <p>
@@ -33,9 +33,9 @@ export async function BlogContainer() {
             ورود
           </Link>
         </div>
-      </section>
+      </section> */}
 
-      <section className="section blog-layout-section">
+      <section className="blog-layout-section">
         <div className="blog-main" dir="rtl">
           <PinnedPosts posts={pinnedPosts} />
           <section className="blog-panel">

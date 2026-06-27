@@ -3,7 +3,7 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BlogCard } from "@/components/blog/BlogCard";
-import type { BlogPost } from "@/lib/sanity/types";
+import type { BlogPost } from "@/lib/blog/types";
 import { cn } from "@/lib/utils";
 
 type LandingBlogSliderProps = {

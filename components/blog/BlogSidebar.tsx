@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { PublicUser } from "@/lib/auth/types";
-import type { BlogPost, Category } from "@/lib/sanity/types";
-import { formatPersianDate } from "@/lib/sanity/format";
+import type { BlogPost, Category } from "@/lib/blog/types";
+import { formatPersianDate } from "@/lib/blog/format";
 
 type BlogSidebarProps = {
   categories: Category[];

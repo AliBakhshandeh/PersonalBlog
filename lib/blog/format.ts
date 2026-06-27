@@ -10,4 +10,3 @@ export function readingTimeLabel(minutes?: number) {
   if (!minutes) return "زمان مطالعه کوتاه";
   return `${new Intl.NumberFormat("fa-IR").format(minutes)} دقیقه مطالعه`;
 }
-

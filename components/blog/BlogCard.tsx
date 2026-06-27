@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { Clock, Pin } from "lucide-react";
-import { formatPersianDate, readingTimeLabel } from "@/lib/sanity/format";
-import { getSanityImageUrl } from "@/lib/sanity/image";
-import type { BlogPost } from "@/lib/sanity/types";
+import { formatPersianDate, readingTimeLabel } from "@/lib/blog/format";
+import { getBlogImageUrl } from "@/lib/blog/image";
+import type { BlogPost } from "@/lib/blog/types";
 
 type BlogCardProps = {
   post: BlogPost;
@@ -10,7 +10,7 @@ type BlogCardProps = {
 };
 
 export function BlogCard({ post, featured = false }: BlogCardProps) {
-  const imageUrl = getSanityImageUrl(post.coverImage, featured ? 1400 : 900, featured ? 820 : 540);
+  const imageUrl = getBlogImageUrl(post.coverImage);
 
   return (
     <article className={featured ? "blog-card blog-card-featured" : "blog-card"} dir="rtl">

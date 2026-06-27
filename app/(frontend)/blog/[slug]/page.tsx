@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { BlogArticleContainer } from "@/containers/blog/[slug]";
 import { SiteHeader } from "@/components/SiteHeader";
-import { getSanityImageUrl } from "@/lib/sanity/image";
+import { getBlogImageUrl } from "@/lib/blog/image";
 import { getPostBySlug } from "@/services/blog";
 import { siteUrl } from "@/lib/seo";
 
@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: BlogArticlePageProps): Promis
   const post = await getPostBySlug(slug);
   if (!post) return {};
 
-  const image = getSanityImageUrl(post.coverImage, 1200, 630);
+  const image = getBlogImageUrl(post.coverImage);
 
   return {
     title: post.seoTitle ?? post.title,

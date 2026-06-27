@@ -245,8 +245,6 @@ main {
   inset: calc(var(--dotted-title-bleed-y, 0px) * -1) auto auto calc(var(--dotted-title-bleed-x, 0px) * -1);
   display: block;
   width: calc(100% + (var(--dotted-title-bleed-x, 0px) * 2));
-  height: calc(100% + (var(--dotted-title-bleed-y, 0px) * 2));
-  min-height: calc(100% + (var(--dotted-title-bleed-y, 0px) * 2));
 }
 
 .dotted-title-fallback {

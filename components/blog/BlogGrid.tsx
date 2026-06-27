@@ -1,4 +1,4 @@
-import type { BlogPost } from "@/lib/sanity/types";
+import type { BlogPost } from "@/lib/blog/types";
 import { BlogCard } from "@/components/blog/BlogCard";
 
 type BlogGridProps = {

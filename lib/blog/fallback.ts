@@ -1,4 +1,4 @@
-import type { BlogPost, Category } from "@/lib/sanity/types";
+import type { BlogPost, Category } from "@/lib/blog/types";
 
 export const fallbackCategories: Category[] = [
   {
@@ -134,4 +134,3 @@ export const fallbackPosts: BlogPost[] = [
     ],
   },
 ];
-

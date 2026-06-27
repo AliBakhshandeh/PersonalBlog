@@ -145,6 +145,12 @@ Post pinning fields:
 
 The landing page shows `isPinnedInLanding` posts above Contact and falls back to the latest four posts.
 
+### Backup Payload data
+
+The local Payload SQLite database file is stored at `.data/payload.db` by default. If you are running with Docker Compose, this file is persisted in the `blog_data` volume and uploaded media are in the `blog_media` volume.
+
+For full backup instructions, see `docs/payload-backup.md` and use `scripts/backup-payload.sh` to create a timestamped backup.
+
 ## Authentication
 
 The app includes dependency-light email/password auth:

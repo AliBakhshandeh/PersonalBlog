@@ -1,6 +1,6 @@
-import { fallbackCategories, fallbackPosts } from "@/lib/sanity/fallback";
+import { fallbackCategories, fallbackPosts } from "@/lib/blog/fallback";
 import { getPayloadClient } from "@/lib/payload/client";
-import type { BlogPost, Category } from "@/lib/sanity/types";
+import type { BlogPost, Category } from "@/lib/blog/types";
 
 type PayloadDoc = Record<string, any>;
 
@@ -10,8 +10,15 @@ function sortByDate(posts: BlogPost[]) {
   );
 }
 
-function contentToBlocks(content?: string) {
+import type { PostBlock } from "@/lib/blog/types";
+
+function normalizeContent(content?: string | unknown[]): PostBlock[] {
+  if (Array.isArray(content)) {
+    return content as PostBlock[];
+  }
+
   return (content ?? "")
+    .toString()
     .split(/\n{2,}/)
     .map((paragraph) => paragraph.trim())
     .filter(Boolean)
@@ -47,7 +54,7 @@ function mapPost(post: PayloadDoc): BlogPost {
     slug: post.slug,
     excerpt: post.excerpt,
     coverImage,
-    content: contentToBlocks(post.content),
+    content: normalizeContent(post.content),
     categories: Array.isArray(post.categories)
       ? post.categories.filter((category) => typeof category === "object").map(mapCategory)
       : [],

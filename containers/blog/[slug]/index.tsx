@@ -4,8 +4,8 @@ import { ArticleContent } from "@/components/blog/ArticleContent";
 import { BlogCard } from "@/components/blog/BlogCard";
 import { CommentForm } from "@/components/blog/CommentForm";
 import { getApprovedComments } from "@/lib/comments/store";
-import { formatPersianDate, readingTimeLabel } from "@/lib/sanity/format";
-import { getSanityImageUrl } from "@/lib/sanity/image";
+import { formatPersianDate, readingTimeLabel } from "@/lib/blog/format";
+import { getBlogImageUrl } from "@/lib/blog/image";
 import { getAllPosts, getPostBySlug } from "@/services/blog";
 
 type BlogArticleContainerProps = {
@@ -20,7 +20,7 @@ export async function BlogArticleContainer({ slug }: BlogArticleContainerProps) 
     getAllPosts().then((posts) => posts.filter((item) => item.slug !== post.slug).slice(0, 3)),
     getApprovedComments(post.slug),
   ]);
-  const coverUrl = getSanityImageUrl(post.coverImage, 1400, 820);
+  const coverUrl = getBlogImageUrl(post.coverImage);
 
   return (
     <>

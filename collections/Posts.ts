@@ -34,12 +34,8 @@ export const Posts: CollectionConfig = {
     },
     {
       name: "content",
-      type: "textarea",
+      type: "richText",
       required: true,
-      admin: {
-        rows: 12,
-        rtl: true,
-      },
     },
     {
       name: "categories",
