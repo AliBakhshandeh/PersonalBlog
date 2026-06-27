@@ -1,6 +1,7 @@
 export type PublicUser = {
   id: string;
   name: string;
+  role: "user" | "admin";
   createdAt: string;
 };
 
@@ -10,4 +11,3 @@ export type StoredUser = PublicUser & {
   passwordHash: string;
   passwordSalt: string;
 };
-

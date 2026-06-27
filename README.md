@@ -50,11 +50,26 @@ components/
   *Slider.tsx       Case study and recommendation sliders
   DottedTitle.tsx   Interactive particle text headings
   ParticlePortrait.tsx
+containers/
+  home/             Landing page container
+  blog/             Blog listing container
+  blog/[slug]/      Blog article container
+  blog/category/[slug]/
+                    Blog category container
+  login/            Login page container
+  register/         Register page container
+  studio/           Sanity studio status container
+  providers/        App providers such as React Query
 lib/
   auth/             Hashing, signed sessions, local user store
   profile.ts        Portfolio data and CV content
-  sanity/           Sanity queries, types, fallback content, image helpers
+  sanity/           Sanity types, fallback content, image helpers
+  fonts.ts          Local Ali Yekan Bakh font configuration
   utils.ts          Shared cn helper
+services/
+  service.ts        Shared get/post/put/patch/delete fetch client
+  auth/             Auth API functions and React Query hooks
+  blog/             Blog/Sanity API functions and optional hooks
 sanity/
   schemas/          Post, category, and author schemas
 public/
@@ -69,6 +84,14 @@ pnpm dev
 ```
 
 Open `http://localhost:3000`.
+
+For Docker:
+
+```bash
+docker compose up --build
+```
+
+The app is exposed on `http://localhost:3000` and keeps local users/comments in the `blog_data` volume.
 
 ## Build
 
@@ -103,13 +126,19 @@ NEXT_PUBLIC_SANITY_DATASET=production
 NEXT_PUBLIC_SANITY_API_VERSION=2025-01-01
 SANITY_API_READ_TOKEN=
 AUTH_SECRET=replace-with-a-long-random-secret
+BLOG_ADMIN_EMAILS=ali@example.com
 ```
+
+`/studio` renders the embedded Sanity Studio when `NEXT_PUBLIC_SANITY_PROJECT_ID` is set. For local use, put the real Sanity project id in `.env.local` and restart `pnpm dev`.
 
 The Sanity schemas live in `sanity/schemas` and include:
 
 - `post`
 - `category`
 - `author`
+- `comment`
+
+Post cover images are required in the Sanity schema.
 
 Post pinning fields:
 
@@ -127,8 +156,23 @@ The app includes dependency-light email/password auth:
 - Passwords are hashed with Node `scrypt`.
 - Sessions use signed httpOnly cookies.
 - Email and mobile are never returned by public auth responses.
+- Emails listed in `BLOG_ADMIN_EMAILS` receive the `admin` role on register/login.
+- Admin users can approve pending comments at `/admin/comments`.
+
+## Comments
+
+Blog comments are stored locally in `.data/comments.json` for development. New comments are saved as `pending`, users see the message "دیدگاه شما ثبت شد و پس از تایید ادمین نمایش داده می‌شود.", and only `approved` comments render under posts.
 
 For production with multiple server instances, replace the local `.data/users.json` store with PostgreSQL/Prisma or another durable database. The current store is intentionally ignored by git.
+
+## Services Pattern
+
+API access is centralized under `services/`:
+
+- `services/service.ts` owns the shared request client and supports `get`, `post`, `put`, `patch`, and `delete`.
+- Each API area gets a directory, for example `services/auth` and `services/blog`.
+- `index.ts` exports fetch functions.
+- `index.req.tsx` exports React Query hooks for client components when needed.
 
 ## Styling Notes
 

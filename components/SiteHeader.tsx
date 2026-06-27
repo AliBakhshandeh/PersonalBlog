@@ -25,7 +25,7 @@ export function SiteHeader() {
 
   return (
     <header className={cn("site-header", isOpen && "is-open")}>
-      <a className="brand" href="#top" aria-label="Ali home" onClick={closeMenu}>
+      <a className="brand" href="/" aria-label="Ali home" onClick={closeMenu}>
         <IconCode size={20} aria-hidden="true" />
         <span>{profile.name}</span>
       </a>

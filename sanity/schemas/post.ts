@@ -6,7 +6,13 @@ export const post = {
     { name: "title", title: "Title", type: "string", validation: (Rule: any) => Rule.required() },
     { name: "slug", title: "Slug", type: "slug", options: { source: "title", maxLength: 120 } },
     { name: "excerpt", title: "Excerpt", type: "text", rows: 3 },
-    { name: "coverImage", title: "Cover image", type: "image", options: { hotspot: true } },
+    {
+      name: "coverImage",
+      title: "Cover image",
+      type: "image",
+      options: { hotspot: true },
+      validation: (Rule: any) => Rule.required(),
+    },
     {
       name: "content",
       title: "Content",
@@ -36,4 +42,3 @@ export const post = {
     { name: "seoDescription", title: "SEO description", type: "text", rows: 3 },
   ],
 };
-

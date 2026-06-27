@@ -2,57 +2,52 @@
 
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
+import { useLoginMutation } from "@/services/auth/index.req";
 
 export function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [message, setMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const loginMutation = useLoginMutation();
 
   const redirectTo = searchParams.get("next") ?? "/blog";
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setIsSubmitting(true);
     setMessage("");
 
     const formData = new FormData(event.currentTarget);
-    const response = await fetch("/api/auth/login", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+    loginMutation.mutate(
+      {
         email: formData.get("email"),
         password: formData.get("password"),
-      }),
-    });
-
-    const payload = (await response.json()) as { message?: string };
-    setIsSubmitting(false);
-
-    if (!response.ok) {
-      setMessage(payload.message ?? "ورود انجام نشد.");
-      return;
-    }
-
-    router.push(redirectTo);
-    router.refresh();
+      },
+      {
+        onSuccess: () => {
+          router.push(redirectTo);
+          router.refresh();
+        },
+        onError: (error) => {
+          setMessage(error instanceof Error ? error.message : "Login failed.");
+        },
+      },
+    );
   }
 
   return (
-    <form className="auth-form" dir="rtl" onSubmit={handleSubmit}>
+    <form className="auth-form" dir="ltr" onSubmit={handleSubmit}>
       <label>
-        ایمیل
+        Email
         <input name="email" type="email" autoComplete="email" required />
       </label>
       <label>
-        رمز عبور
+        Password
         <input name="password" type="password" autoComplete="current-password" required />
       </label>
       {message && <p className="form-message">{message}</p>}
-      <button className="primary-action" type="submit" disabled={isSubmitting}>
-        {isSubmitting ? "در حال ورود..." : "ورود"}
+      <button className="primary-action" type="submit" disabled={loginMutation.isPending}>
+        {loginMutation.isPending ? "Signing in..." : "Sign in"}
       </button>
     </form>
   );
 }
-

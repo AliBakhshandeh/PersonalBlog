@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { DynamicCursorFollower } from "@/components/DynamicCursorFollower";
+import { QueryProvider } from "@/containers/providers/QueryProvider";
+import { aliYekanBakh } from "@/lib/fonts";
 import { siteDescription, siteTitle, siteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -92,9 +94,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${mono.variable}`}>
-        <DynamicCursorFollower />
-        {children}
+      <body className={`${inter.variable} ${mono.variable} ${aliYekanBakh.variable}`}>
+        <QueryProvider>
+          <DynamicCursorFollower />
+          {children}
+        </QueryProvider>
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { useEffect, useRef } from "react";
 
 type Particle = {
@@ -21,6 +22,8 @@ type DottedTitleProps = {
 
 export function DottedTitle({ as, children, className = "" }: DottedTitleProps) {
   const Tag = as;
+  const bleedX = as === "h1" ? 14 : 10;
+  const bleedY = as === "h1" ? 18 : 14;
   const headingRef = useRef<HTMLHeadingElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
@@ -39,6 +42,7 @@ export function DottedTitle({ as, children, className = "" }: DottedTitleProps) 
     const buildParticles = () => {
       const styles = window.getComputedStyle(heading);
       const width = Math.max(1, Math.floor(heading.getBoundingClientRect().width));
+      const totalWidth = width + bleedX * 2;
       const fontSize = parseFloat(styles.fontSize);
       const lineHeight = Number.isFinite(parseFloat(styles.lineHeight))
         ? parseFloat(styles.lineHeight)
@@ -67,29 +71,30 @@ export function DottedTitle({ as, children, className = "" }: DottedTitleProps) 
       if (line) lines.push(line);
 
       const drawHeight = Math.ceil(heading.getBoundingClientRect().height);
+      const totalHeight = drawHeight + bleedY * 2;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(width * dpr);
-      canvas.height = Math.floor(drawHeight * dpr);
+      canvas.width = Math.floor(totalWidth * dpr);
+      canvas.height = Math.floor(totalHeight * dpr);
       context.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      sampler.width = width;
-      sampler.height = drawHeight;
-      samplerContext.clearRect(0, 0, width, drawHeight);
+      sampler.width = totalWidth;
+      sampler.height = totalHeight;
+      samplerContext.clearRect(0, 0, totalWidth, totalHeight);
       samplerContext.font = `${fontWeight} ${fontSize}px ${fontFamily}`;
       samplerContext.textBaseline = "top";
       samplerContext.fillStyle = "#fff";
 
       lines.forEach((text, index) => {
-        samplerContext.fillText(text, 0, index * lineHeight);
+        samplerContext.fillText(text, bleedX, bleedY + index * lineHeight);
       });
 
-      const pixels = samplerContext.getImageData(0, 0, width, drawHeight).data;
+      const pixels = samplerContext.getImageData(0, 0, totalWidth, totalHeight).data;
       const particles: Particle[] = [];
       const step = fontSize > 60 ? 3 : 2;
 
-      for (let y = 0; y < drawHeight; y += step) {
-        for (let x = 0; x < width; x += step) {
-          const index = (y * width + x) * 4;
+      for (let y = 0; y < totalHeight; y += step) {
+        for (let x = 0; x < totalWidth; x += step) {
+          const index = (y * totalWidth + x) * 4;
           const alpha = pixels[index + 3] ?? 0;
 
           if (alpha > 70) {
@@ -169,7 +174,12 @@ export function DottedTitle({ as, children, className = "" }: DottedTitleProps) 
       startRenderRef.current = () => {};
       if (frameRef.current !== null) cancelAnimationFrame(frameRef.current);
     };
-  }, [as, children]);
+  }, [as, bleedX, bleedY, children]);
+
+  const canvasStyle = {
+    "--dotted-title-bleed-x": `${bleedX}px`,
+    "--dotted-title-bleed-y": `${bleedY}px`,
+  } as CSSProperties;
 
   return (
     <Tag ref={headingRef} className={`dotted-title ${className}`} aria-label={children}>
@@ -179,6 +189,7 @@ export function DottedTitle({ as, children, className = "" }: DottedTitleProps) 
       <canvas
         ref={canvasRef}
         className="dotted-title-canvas"
+        style={canvasStyle}
         aria-hidden="true"
         onPointerMove={(event) => {
           const bounds = event.currentTarget.getBoundingClientRect();

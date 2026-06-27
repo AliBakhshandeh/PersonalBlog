@@ -20,10 +20,24 @@ async function writeUsers(users: StoredUser[]) {
   await writeFile(usersPath, JSON.stringify(users, null, 2));
 }
 
+function adminEmails() {
+  return new Set(
+    (process.env.BLOG_ADMIN_EMAILS ?? "")
+      .split(",")
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+export function roleForEmail(email: string) {
+  return adminEmails().has(email.toLowerCase()) ? "admin" : "user";
+}
+
 export function toPublicUser(user: StoredUser): PublicUser {
   return {
     id: user.id,
     name: user.name,
+    role: user.role ?? roleForEmail(user.email),
     createdAt: user.createdAt,
   };
 }
@@ -52,6 +66,7 @@ export async function createUser(input: {
     mobile: input.mobile,
     passwordHash: input.passwordHash,
     passwordSalt: input.passwordSalt,
+    role: roleForEmail(input.email),
     createdAt: new Date().toISOString(),
   };
 

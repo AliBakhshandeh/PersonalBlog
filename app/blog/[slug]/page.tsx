@@ -1,12 +1,8 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { ArticleContent } from "@/components/blog/ArticleContent";
-import { BlogCard } from "@/components/blog/BlogCard";
+import { BlogArticleContainer } from "@/containers/blog/[slug]";
 import { SiteHeader } from "@/components/SiteHeader";
-import { formatPersianDate, readingTimeLabel } from "@/lib/sanity/format";
 import { getSanityImageUrl } from "@/lib/sanity/image";
-import { getAllPosts, getPostBySlug } from "@/lib/sanity/queries";
+import { getPostBySlug } from "@/services/blog";
 import { siteUrl } from "@/lib/seo";
 
 type BlogArticlePageProps = {
@@ -45,57 +41,10 @@ export async function generateMetadata({ params }: BlogArticlePageProps): Promis
 
 export default async function BlogArticlePage({ params }: BlogArticlePageProps) {
   const { slug } = await params;
-  const post = await getPostBySlug(slug);
-  if (!post) notFound();
-
-  const relatedPosts = (await getAllPosts())
-    .filter((item) => item.slug !== post.slug)
-    .slice(0, 3);
-  const coverUrl = getSanityImageUrl(post.coverImage, 1400, 820);
-
   return (
     <main>
       <SiteHeader />
-      <article className="article-page" dir="rtl">
-        <Link className="blog-back-link" href="/blog">
-          بازگشت به بلاگ
-        </Link>
-        <header className="article-header">
-          <div className="blog-card-categories">
-            {post.categories?.map((category) => (
-              <Link key={category._id} href={`/blog/category/${category.slug}`}>
-                {category.title}
-              </Link>
-            ))}
-          </div>
-          <h1>{post.title}</h1>
-          <p>{post.excerpt}</p>
-          <div className="article-meta">
-            <time dateTime={post.publishedAt}>{formatPersianDate(post.publishedAt)}</time>
-            <span>{readingTimeLabel(post.readingTime)}</span>
-          </div>
-        </header>
-        {coverUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img className="article-cover" src={coverUrl} alt={post.coverImage?.alt ?? post.title} />
-        )}
-        <ArticleContent blocks={post.content} />
-      </article>
-
-      {relatedPosts.length > 0 && (
-        <section className="section" dir="rtl">
-          <div className="blog-section-heading">
-            <p className="eyebrow">Related</p>
-            <h2>نوشته‌های مرتبط</h2>
-          </div>
-          <div className="blog-grid">
-            {relatedPosts.map((item) => (
-              <BlogCard key={item._id} post={item} />
-            ))}
-          </div>
-        </section>
-      )}
+      <BlogArticleContainer slug={slug} />
     </main>
   );
 }
-

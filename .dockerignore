@@ -1,0 +1,9 @@
+.git
+.next
+node_modules
+.data
+dist
+out
+*.log
+.DS_Store
+tsconfig.tsbuildinfo

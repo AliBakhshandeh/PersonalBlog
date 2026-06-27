@@ -1,28 +1,21 @@
 import Link from "next/link";
-import { BlogCard } from "@/components/blog/BlogCard";
-import { getPinnedLandingPosts } from "@/lib/sanity/queries";
+import { DottedTitle } from "@/components/DottedTitle";
+import { LandingBlogSlider } from "@/components/blog/LandingBlogSlider";
+import { getPinnedLandingPosts } from "@/services/blog";
 
 export async function LandingBlogSection() {
   const posts = await getPinnedLandingPosts();
 
   return (
-    <section id="blog-preview" className="section landing-blog-section" dir="rtl">
+    <section id="blog-preview" className="section landing-blog-section" dir="ltr">
       <div className="section-heading section-heading-stacked">
         <p className="eyebrow">Blog</p>
-        <h2>مطالب منتخب</h2>
-        <p className="section-copy">
-          یادداشت‌هایی درباره فرانت‌اند، معماری محصول، performance و تجربه ساخت سیستم‌های قابل نگهداری.
-        </p>
+        <DottedTitle as="h2">Selected writing on front-end craft</DottedTitle>
       </div>
-      <div className="landing-blog-grid">
-        {posts.map((post) => (
-          <BlogCard key={post._id} post={post} />
-        ))}
-      </div>
+      <LandingBlogSlider posts={posts} />
       <Link className="secondary-action landing-blog-link" href="/blog">
-        مشاهده همه نوشته‌ها
+        View all posts
       </Link>
     </section>
   );
 }
-

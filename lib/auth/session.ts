@@ -34,7 +34,11 @@ function decode(value?: string) {
   }
 
   try {
-    return JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as PublicUser;
+    const user = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as PublicUser;
+    return {
+      ...user,
+      role: user.role ?? "user",
+    };
   } catch {
     return null;
   }
@@ -60,4 +64,3 @@ export async function getSessionUser() {
   const cookieStore = await cookies();
   return decode(cookieStore.get(cookieName)?.value);
 }
-
