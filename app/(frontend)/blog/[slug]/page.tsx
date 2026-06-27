@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { BlogArticleContainer } from "@/containers/blog/[slug]";
 import { SiteHeader } from "@/components/SiteHeader";
 import { getBlogImageUrl } from "@/lib/blog/image";
+import { isBlogEnabled } from "@/lib/blog/enabled";
 import { getPostBySlug } from "@/services/blog";
 import { siteUrl } from "@/lib/seo";
-import { isBlogEnabled } from "@/lib/blog/enabled";
+import { notFound } from "next/navigation";
 
 type BlogArticlePageProps = {
   params: Promise<{ slug: string }>;

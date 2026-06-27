@@ -1,27 +1,30 @@
 import type { MetadataRoute } from "next";
-import { getAllPosts, getCategories } from "@/services/blog";
 import { isBlogEnabled } from "@/lib/blog/enabled";
+import { getAllPosts, getCategories } from "@/services/blog";
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseRoutes: MetadataRoute.Sitemap = [
+  if (!isBlogEnabled()) {
+    return [
+      {
+        url: siteUrl,
+        lastModified: new Date(),
+        changeFrequency: "yearly",
+        priority: 1,
+      },
+    ];
+  }
+
+  const [posts, categories] = await Promise.all([getAllPosts(), getCategories()]);
+
+  return [
     {
       url: siteUrl,
       lastModified: new Date(),
       changeFrequency: "yearly",
       priority: 1,
     },
-  ];
-
-  if (!isBlogEnabled()) {
-    return baseRoutes;
-  }
-
-  const [posts, categories] = await Promise.all([getAllPosts(), getCategories()]);
-
-  return [
-    ...baseRoutes,
     {
       url: `${siteUrl}/blog`,
       lastModified: new Date(),

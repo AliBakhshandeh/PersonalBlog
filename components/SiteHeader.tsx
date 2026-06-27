@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { IconCode, profile } from "@/lib/profile";
 import { NavDottedText } from "@/components/NavDottedText";
+import { isBlogEnabled } from "@/lib/blog/enabled";
 import { cn } from "@/lib/utils";
 
 export function SiteHeader() {
@@ -22,15 +23,6 @@ export function SiteHeader() {
       document.body.classList.remove("nav-open");
     };
   }, [isOpen]);
-
-  // Filter out blog link if blog is disabled
-  const isBlogEnabled = process.env.NEXT_PUBLIC_BLOG_ENABLED !== "false";
-  const navItems = profile.nav.filter((item) => {
-    if (item.label === "Blog" && !isBlogEnabled) {
-      return false;
-    }
-    return true;
-  });
 
   return (
     <header className={cn("site-header", isOpen && "is-open")}>
@@ -51,17 +43,18 @@ export function SiteHeader() {
       </button>
 
       <nav id="primary-navigation" aria-label="Primary navigation">
-        {navItems.map((item) => {
-          const href = pathname !== "/" && item.href.startsWith("#") ? `/${item.href}` : item.href;
+        {profile.nav
+          .filter((item) => item.href !== "/blog" || isBlogEnabled())
+          .map((item) => {
+            const href = pathname !== "/" && item.href.startsWith("#") ? `/${item.href}` : item.href;
 
-          return (
-            <a key={item.label} href={href} onClick={closeMenu} aria-label={item.label}>
-              <NavDottedText text={item.label} />
-            </a>
-          );
-        })}
+            return (
+              <a key={item.label} href={href} onClick={closeMenu} aria-label={item.label}>
+                <NavDottedText text={item.label} />
+              </a>
+            );
+          })}
       </nav>
     </header>
   );
 }
-

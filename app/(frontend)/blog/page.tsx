@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { BlogContainer } from "@/containers/blog";
-import { siteUrl } from "@/lib/seo";
 import { isBlogEnabled } from "@/lib/blog/enabled";
+import { siteUrl } from "@/lib/seo";
+import { notFound } from "next/navigation";
 
 export const metadata: Metadata = {
   title: "بلاگ | Ali Bakhshandeh Ardestani",
