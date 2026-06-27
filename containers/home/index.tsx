@@ -161,7 +161,7 @@ export default function HomeContainer() {
         <RecommendationSlider />
       </section>
 
-      <LandingBlogSection />
+      {/* <LandingBlogSection /> */}
 
       <section id="contact" className="section contact-section">
         <div className={cn("section-heading", "section-heading-stacked")}>
