@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { DynamicCursorFollower } from "@/components/DynamicCursorFollower";
 import { QueryProvider } from "@/containers/providers/QueryProvider";
@@ -99,6 +100,7 @@ export default function RootLayout({
           <DynamicCursorFollower />
           {children}
         </QueryProvider>
+        <Analytics />
       </body>
     </html>
   );
