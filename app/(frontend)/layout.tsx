@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import { DynamicCursorFollower } from "@/components/DynamicCursorFollower";
 import { QueryProvider } from "@/containers/providers/QueryProvider";
@@ -101,6 +102,7 @@ export default function RootLayout({
           {children}
         </QueryProvider>
         <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
